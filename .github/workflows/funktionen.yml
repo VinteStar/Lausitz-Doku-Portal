@@ -1,0 +1,45 @@
+# Bringt die Server-Funktionen (supabase/functions) zu Supabase.
+# Läuft automatisch, wenn sich etwas in supabase/functions ändert,
+# oder von Hand: Actions -> "Server-Funktionen veröffentlichen" -> Run workflow.
+#
+# Einmalig in GitHub einstellen:
+#   Settings -> Secrets and variables -> Actions -> Secrets:
+#     SUPABASE_ACCESS_TOKEN  (Supabase -> Account -> Access Tokens)
+name: Server-Funktionen veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+  workflow_dispatch:
+
+env:
+  PROJECT_REF: xeogtxmwhsaxgandxjno
+  APP_URL: https://vintestar.github.io/Lausitz-Doku-Portal
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zugangsschlüssel vorhanden?
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::Secret SUPABASE_ACCESS_TOKEN fehlt (Settings -> Secrets and variables -> Actions -> Secrets)"
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Funktionen hochladen
+        run: supabase functions deploy --project-ref "$PROJECT_REF"
+
+      - name: Adresse des Portals als Secret setzen
+        run: supabase secrets set --project-ref "$PROJECT_REF" APP_URL="$APP_URL"
