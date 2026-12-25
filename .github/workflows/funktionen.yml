@@ -39,7 +39,7 @@ jobs:
           version: latest
 
       - name: Funktionen hochladen
-        run: supabase functions deploy --project-ref "$PROJECT_REF"
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
 
       - name: Adresse des Portals als Secret setzen
-        run: supabase secrets set --project-ref "$PROJECT_REF" APP_URL="$APP_URL"
+        run: supabase secrets set --project-ref "$PROJECT_REF" --yes APP_URL="$APP_URL"
