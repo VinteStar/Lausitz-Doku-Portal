@@ -22,6 +22,7 @@ export default function Uebersicht({ companyId, istAdmin }: BereichProps) {
   const geplant = videos.filter((v) => v.status === "geplant")
     .sort((a, b) => (a.geplant_fuer ?? "").localeCompare(b.geplant_fuer ?? ""));
   const probleme = videos.filter((v) => v.status === "fehler" || v.status === "aenderung");
+  const entwuerfe = videos.filter((v) => v.status === "entwurf" && v.storage_path);
 
   return (
     <div className="raster">
@@ -57,6 +58,16 @@ export default function Uebersicht({ companyId, istAdmin }: BereichProps) {
           ))}
         </ul>
       </section>
+
+      {istAdmin && entwuerfe.length > 0 && (
+        <section className="karte highlight">
+          <h3>Warten auf dein ✓</h3>
+          <ul className="liste">
+            {entwuerfe.map((v) => <li key={v.id}>{v.ki_erstellt ? "🤖 " : ""}{v.titel}</li>)}
+          </ul>
+          <Link to={`${basis}/videos`} className="knopf klein">Ansehen &amp; bestätigen</Link>
+        </section>
+      )}
 
       {istAdmin && probleme.length > 0 && (
         <section className="karte warnung">

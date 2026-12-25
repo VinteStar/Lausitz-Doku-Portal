@@ -8,6 +8,7 @@ import { pruefeVideo } from "../lib/pruefung";
 import { hochladenMitFortschritt } from "../lib/upload";
 import { ki, kiFeedback, type AufgabeIdee } from "../lib/ki";
 import Meldung from "../components/Meldung";
+import SchnittStatus from "../components/SchnittStatus";
 import type { BereichProps } from "./Firma";
 
 export default function Aufgaben({ companyId, istAdmin }: BereichProps) {
@@ -38,6 +39,7 @@ export default function Aufgaben({ companyId, istAdmin }: BereichProps) {
     <>
       {istAdmin && (
         <>
+          <SchnittStatus companyId={companyId} />
           <AufgabeFormular companyId={companyId} fertig={laden} />
           <KiIdeen companyId={companyId} fertig={laden} />
         </>
@@ -135,7 +137,16 @@ function AufgabeKarte({ aufgabe, clips, istAdmin, geaendert, fehler }: {
   async function abhaken(erledigt: boolean) {
     const { error } = await supabase.rpc("aufgabe_erledigt", { p_task: aufgabe.id, p_erledigt: erledigt });
     if (error) fehler(fehlerText(error));
+    // Fertig gefilmt -> KI soll gleich schneiden (falls es neue Clips gibt)
+    if (erledigt && clips > 0) await supabase.rpc("schnitt_anfordern", { p_task: aufgabe.id });
     geaendert();
+  }
+
+  async function kiVideo() {
+    fehler("");
+    const { error } = await supabase.rpc("schnitt_anfordern", { p_task: aufgabe.id });
+    if (error) return fehler(fehlerText(error));
+    setStatus("🎬 KI-Video angefordert – der Raspberry Pi schneidet es in den nächsten Minuten. Es erscheint dann unter „Videos“.");
   }
 
   async function loeschen() {
@@ -222,6 +233,7 @@ function AufgabeKarte({ aufgabe, clips, istAdmin, geaendert, fehler }: {
         <label className="schalter">
           <input type="checkbox" checked={aufgabe.erledigt} onChange={(e) => abhaken(e.target.checked)} /> erledigt
         </label>
+        {istAdmin && clips > 0 && <button className="knopf klein" onClick={kiVideo}>🎬 KI-Video erstellen</button>}
         {istAdmin && <button className="knopf klein zweit" onClick={() => setBearbeiten(true)}>Bearbeiten</button>}
         {istAdmin && <button className="knopf klein gefahr" onClick={loeschen}>Löschen</button>}
       </div>

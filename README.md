@@ -226,6 +226,36 @@ In `supabase/migrations/002_zeitplan.sql` die zwei Platzhalter ersetzen und im S
 
 ---
 
+## Schritt 14: KI-Schnitt (Video schneidet sich selbst)
+So läuft es danach: **Kunde lädt Clips hoch → Raspberry Pi schneidet mit KI → Entwurf im Portal → du klickst „✓ Passt“ → wird automatisch gepostet.**
+
+1. In Supabase im **SQL Editor** den Inhalt von `supabase/migrations/003_ki_schnitt.sql` ausführen.
+2. Auf dem Pi:
+   ```bash
+   sudo apt install -y ffmpeg fonts-dejavu-core
+   cd ~/archiv
+   nano archiv.env          # MISTRAL_API_KEY eintragen (derselbe Schlüssel wie in Supabase)
+   sudo systemctl restart archiv-dienst
+   ```
+   Die Datei `pi/schnitt.py` muss neben `archiv_dienst.py` liegen.
+3. Im Portal bei jedem Kunden unter **Profil & KI → Automatik** einstellen:
+   - KI schneidet automatisch (Standard: an)
+   - Kunde muss freigeben (Standard: aus – dann gibst nur du frei)
+   - Standard-Plattformen und Uhrzeit fürs Posten
+
+✅ Bei Kunden steht „🍓 Raspberry Pi online · 🎬 KI-Schnitt bereit“.
+
+Wie der Schnitt startet:
+- **Automatisch**, wenn bei einer Drehaufgabe 15 Minuten lang kein neuer Clip dazukam (`SCHNITT_WARTEZEIT_MIN` in `archiv.env`)
+- **Sofort**, wenn der Kunde die Aufgabe als „erledigt“ abhakt
+- **Von Hand** mit **🎬 KI-Video erstellen** bei der Drehaufgabe
+
+Was die KI macht: mitschreiben (Voxtral) → beste Stellen wählen, Versprecher und Pausen raus (Mistral) →
+1080×1920 mit Untertiteln, Ton entrauscht und auf Social-Media-Lautstärke (ffmpeg) → Titel, Beschreibung, Hashtags.
+Gefällt dir ein Entwurf nicht: **🔁 Neu schneiden** und einen Wunsch eintippen („kürzer“, „mit dem Ofen anfangen“).
+
+Ein 30-Sekunden-Video braucht auf dem Raspberry Pi 5 etwa 1–3 Minuten.
+
 ## Grenzen dieser Version
 - **50 MB pro Datei** im Supabase-Gratis-Tarif. Die Kamera-Seite nimmt darum höchstens 60 Sekunden auf (6 Mbit/s).
   Bei der normalen Handykamera warnt die Prüfung, wenn die Datei zu groß ist (dann 1080p statt 4K einstellen).

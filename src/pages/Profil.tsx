@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import type { Company } from "../lib/types";
+import type { Company, Plattform } from "../lib/types";
+import { PLATTFORM_NAME, PLATTFORMEN } from "../lib/types";
 import { fehlerText } from "../lib/helfer";
 import Meldung from "../components/Meldung";
 import type { BereichProps } from "./Firma";
@@ -25,6 +26,10 @@ export default function Profil({ companyId }: BereichProps) {
       branche: f!.branche || null,
       tonfall: f!.tonfall || null,
       ki_hinweise: f!.ki_hinweise || null,
+      freigabe_noetig: f!.freigabe_noetig,
+      auto_schnitt: f!.auto_schnitt,
+      standard_plattformen: f!.standard_plattformen,
+      standard_uhrzeit: f!.standard_uhrzeit,
     }).eq("id", companyId);
     setMeldung(error ? { text: fehlerText(error), art: "fehler" } : { text: "Gespeichert", art: "ok" });
   }
@@ -47,6 +52,38 @@ export default function Profil({ companyId }: BereichProps) {
         Wichtig / No-Gos
         <textarea rows={4} value={f.ki_hinweise ?? ""} onChange={set("ki_hinweise")}
           placeholder={"z. B. Spezialität: Pfefferkuchen nach Familienrezept\nKeine Preise nennen\nImmer #Forst und #Lausitz verwenden"} />
+      </label>
+
+      <h3>Automatik</h3>
+      <label className="schalter">
+        <input type="checkbox" checked={f.auto_schnitt} onChange={(e) => setF({ ...f, auto_schnitt: e.target.checked })} />
+        KI schneidet automatisch, wenn der Kunde Clips hochgeladen hat
+      </label>
+      <label className="schalter">
+        <input type="checkbox" checked={f.freigabe_noetig} onChange={(e) => setF({ ...f, freigabe_noetig: e.target.checked })} />
+        Kunde muss Videos vor dem Posten freigeben
+      </label>
+      <fieldset>
+        <legend>Standard-Plattformen</legend>
+        {PLATTFORMEN.map((p: Plattform) => (
+          <label key={p} className="schalter">
+            <input
+              type="checkbox"
+              checked={f.standard_plattformen.includes(p)}
+              onChange={() => setF({
+                ...f,
+                standard_plattformen: f.standard_plattformen.includes(p)
+                  ? f.standard_plattformen.filter((x) => x !== p)
+                  : [...f.standard_plattformen, p],
+              })}
+            /> {PLATTFORM_NAME[p]}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        Standard-Uhrzeit zum Posten
+        <input type="time" value={f.standard_uhrzeit.slice(0, 5)} onChange={(e) => setF({ ...f, standard_uhrzeit: e.target.value })} />
+        <span className="leise klein">Nach „✓ Passt“ wird zur nächsten dieser Uhrzeiten gepostet.</span>
       </label>
       <Meldung text={meldung?.text} art={meldung?.art} />
       <button className="knopf">Speichern</button>

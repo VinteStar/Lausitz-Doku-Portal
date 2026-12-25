@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 
 interface Status {
   zuletzt: string;
-  info: { frei_gb?: number; gesamt_gb?: number; wartend?: number; fehler?: string | null; version?: string } | null;
+  info: { frei_gb?: number; gesamt_gb?: number; wartend?: number; fehler?: string | null; version?: string; schnitt?: boolean } | null;
 }
 
 /** Zeigt dem Admin, ob der Raspberry Pi läuft und wie voll das NAS ist */
@@ -31,6 +31,8 @@ export default function PiStatus() {
       🍓 Raspberry Pi {online ? "online" : `seit ${minuten} Min. nicht gemeldet`}
       {i.frei_gb != null && <> · NAS: {i.frei_gb} GB frei{i.gesamt_gb ? ` von ${i.gesamt_gb} GB` : ""}</>}
       {!!i.wartend && <> · {i.wartend} Dateien warten aufs Archiv</>}
+      {i.schnitt === false && <> · KI-Schnitt aus (Mistral-Schlüssel oder ffmpeg fehlt)</>}
+      {i.schnitt && <> · 🎬 KI-Schnitt bereit</>}
       {i.fehler && <div className="klein">⚠️ {i.fehler}</div>}
     </div>
   );

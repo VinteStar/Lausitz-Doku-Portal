@@ -7,6 +7,7 @@ import { hochladenMitFortschritt } from "../lib/upload";
 import { ki, kiFeedback } from "../lib/ki";
 import Meldung from "../components/Meldung";
 import ArchivStatus from "../components/ArchivStatus";
+import SchnittStatus from "../components/SchnittStatus";
 import type { BereichProps } from "./Firma";
 
 const FILTER: { name: string; status: VideoStatus[] }[] = [
@@ -37,6 +38,7 @@ export default function Videos({ companyId, istAdmin }: BereichProps) {
 
   return (
     <>
+      {istAdmin && <SchnittStatus companyId={companyId} fertig={laden} />}
       {istAdmin && <VideoFormular companyId={companyId} fertig={laden} />}
       <Meldung text={fehler} />
 
@@ -103,6 +105,24 @@ function VideoKarte({ video: v, istAdmin, geaendert }: { video: Video; istAdmin:
     else geaendert();
   }
 
+  async function bestaetigen() {
+    setFehler("");
+    const { data, error } = await supabase.rpc("video_bestaetigen", { p_video: v.id });
+    if (error) return setFehler(fehlerText(error));
+    if (data === "zur_freigabe") alert("Das Video wartet jetzt auf die Freigabe des Kunden.");
+    geaendert();
+  }
+
+  async function neuSchneiden() {
+    const wunsch = prompt("Was soll die KI anders machen? (z. B. „kürzer“, „ohne den zweiten Satz“, „mit dem Ofen-Clip anfangen“)");
+    if (wunsch === null) return;
+    setFehler("");
+    const { error } = await supabase.rpc("schnitt_anfordern", { p_task: v.task_id, p_wunsch: wunsch || null, p_vorlage: v.id });
+    if (error) return setFehler(fehlerText(error));
+    alert("Die KI schneidet neu. Das dauert ein paar Minuten, oben siehst du den Fortschritt.");
+    geaendert();
+  }
+
   async function freigabe(ok: boolean) {
     setFehler("");
     const { error } = await supabase.rpc("video_freigabe", { p_video: v.id, p_ok: ok, p_feedback: ok ? null : aenderungText });
@@ -147,7 +167,7 @@ function VideoKarte({ video: v, istAdmin, geaendert }: { video: Video; istAdmin:
   return (
     <article className="karte video">
       <div className="zeile zwischen">
-        <h3>{v.titel}</h3>
+        <h3>{v.ki_erstellt && <span title="Von der KI geschnitten">🤖 </span>}{v.titel}</h3>
         <span className={`status s-${v.status}`}>{STATUS_TEXT[v.status]}</span>
       </div>
 
@@ -231,12 +251,12 @@ function VideoKarte({ video: v, istAdmin, geaendert }: { video: Video; istAdmin:
         <div className="zeile umbruch">
           {(v.status === "entwurf" || v.status === "aenderung") && (
             <>
-              <button className="knopf" disabled={!v.storage_path} onClick={() => setze({ status: "zur_freigabe", feedback: null })}>
-                Zur Freigabe senden
+              <button className="knopf gruen" disabled={!v.storage_path} onClick={bestaetigen} title="Wird automatisch zur nächsten Standard-Uhrzeit gepostet (bzw. an den Kunden zur Freigabe geschickt, falls eingestellt)">
+                ✓ Passt
               </button>
-              <button className="knopf zweit" disabled={!v.storage_path} onClick={() => setze({ status: "freigegeben", feedback: null })}>
-                Ohne Freigabe freigeben
-              </button>
+              {v.ki_erstellt && v.task_id && (
+                <button className="knopf zweit" onClick={neuSchneiden}>🔁 Neu schneiden</button>
+              )}
             </>
           )}
           {v.status === "freigegeben" && <button className="knopf" onClick={planen}>⏰ Automatisch posten</button>}

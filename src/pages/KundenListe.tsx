@@ -8,6 +8,7 @@ import PiStatus from "../components/PiStatus";
 
 interface Zeile extends Company {
   offen: number;     // Videos, die auf den Kunden warten
+  entwuerfe: number; // Videos, die auf dein ✓ warten
   fehler: number;    // Videos mit Fehler
   geplant: number;
 }
@@ -29,6 +30,7 @@ export default function KundenListe() {
       (firmen ?? []).map((f) => ({
         ...(f as Company),
         offen: zaehle(f.id, ["zur_freigabe"]),
+        entwuerfe: zaehle(f.id, ["entwurf"]),
         fehler: zaehle(f.id, ["fehler", "aenderung"]),
         geplant: zaehle(f.id, ["geplant"]),
       })),
@@ -58,6 +60,7 @@ export default function KundenListe() {
             <h3>{k.name}</h3>
             <p className="leise">{k.betreuung === "komplett" ? "Komplett (wir filmen)" : "Selbst filmen"}</p>
             <div className="chips">
+              {k.entwuerfe > 0 && <span className="chip blau">{k.entwuerfe} warten auf dein ✓</span>}
               {k.offen > 0 && <span className="chip gelb">{k.offen} warten auf Freigabe</span>}
               {k.fehler > 0 && <span className="chip rot">{k.fehler} brauchen dich</span>}
               {k.geplant > 0 && <span className="chip blau">{k.geplant} geplant</span>}

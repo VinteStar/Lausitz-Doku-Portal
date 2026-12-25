@@ -35,6 +35,10 @@ export interface Company {
   branche: string | null;
   tonfall: string | null;
   ki_hinweise: string | null;
+  freigabe_noetig: boolean;
+  auto_schnitt: boolean;
+  standard_plattformen: Plattform[];
+  standard_uhrzeit: string;
   created_at: string;
 }
 
@@ -112,8 +116,23 @@ export interface Video {
   archiv_status: ArchivStatus;
   nas_pfad: string | null;
   in_supabase: boolean;
+  task_id: string | null;
+  ki_erstellt: boolean;
   created_at: string;
   publications?: Publication[];
+}
+
+export interface SchnittAuftrag {
+  id: string;
+  company_id: string;
+  task_id: string | null;
+  status: "wartet" | "laeuft" | "fertig" | "fehler";
+  fortschritt: string | null;
+  fehler: string | null;
+  wunsch: string | null;
+  video_id: string | null;
+  created_at: string;
+  fertig_am: string | null;
 }
 
 export interface Verbindung {

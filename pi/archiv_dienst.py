@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.0"
+VERSION = "1.1"
 log = logging.getLogger("archiv")
 
 
@@ -98,6 +98,26 @@ class Supabase:
             return
         liste = ",".join(ids)
         with self._anfrage("PATCH", f"/rest/v1/{tabelle}?id=in.({liste})", felder, {"Prefer": "return=minimal"}):
+            pass
+
+    def einfuegen(self, tabelle: str, daten: dict) -> dict:
+        with self._anfrage("POST", f"/rest/v1/{tabelle}", daten, {"Prefer": "return=representation"}) as r:
+            return json.loads(r.read())[0]
+
+    def aendern_mit_filter(self, tabelle: str, filter_: list, felder: dict) -> list:
+        q = urllib.parse.urlencode(filter_, safe="(),*:.")
+        with self._anfrage("PATCH", f"/rest/v1/{tabelle}?{q}", felder, {"Prefer": "return=representation"}) as r:
+            return json.loads(r.read() or b"[]")
+
+    def hochladen(self, bucket: str, pfad: str, datei: str, typ: str) -> None:
+        ziel = urllib.parse.quote(pfad, safe="/")
+        with open(datei, "rb") as f:
+            daten = f.read()
+        req = urllib.request.Request(
+            f"{self.url}/storage/v1/object/{bucket}/{ziel}", data=daten, method="POST",
+            headers=self._kopf({"Content-Type": typ, "x-upsert": "false"}),
+        )
+        with urllib.request.urlopen(req, timeout=600):
             pass
 
     def eintragen(self, tabelle: str, daten: dict) -> None:
@@ -189,6 +209,13 @@ class ArchivDienst:
         self.sb = sb
         self.versuche: dict = {}
         self.letzter_fehler = None
+        # KI-Schnitt (nur wenn MISTRAL_API_KEY gesetzt und ffmpeg installiert ist)
+        try:
+            from schnitt import SchnittDienst
+            self.schnitt = SchnittDienst(cfg, sb)
+        except Exception as err:  # z. B. Datei fehlt
+            log.warning("KI-Schnitt nicht verfügbar: %s", err)
+            self.schnitt = None
 
     # --- NAS bereit? ---
     def nas_pruefen(self):
@@ -340,7 +367,14 @@ class ArchivDienst:
                 log.error(fehler)
         else:
             log.error(fehler)
-        self.melden({"frei_gb": frei, "gesamt_gb": gesamt, "wartend": wartend, "fehler": fehler})
+        schnitt_aktiv = bool(self.schnitt and self.schnitt.aktiv)
+        self.melden({"frei_gb": frei, "gesamt_gb": gesamt, "wartend": wartend, "fehler": fehler, "schnitt": schnitt_aktiv})
+        # KI-Schnitt (kann ein paar Minuten dauern)
+        if schnitt_aktiv:
+            try:
+                self.schnitt.durchlauf()
+            except Exception as err:
+                log.error("KI-Schnitt: %s", err)
 
 
 def main() -> None:
