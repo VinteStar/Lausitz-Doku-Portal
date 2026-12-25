@@ -1,0 +1,18 @@
+project_id = "social-media-portal"
+
+# Diese Funktionen werden nicht von eingeloggten Nutzern aufgerufen,
+# sondern von den Plattformen (oauth-callback) bzw. vom Zeitplan (mit eigenem Geheimnis).
+[functions.oauth-callback]
+verify_jwt = false
+
+[functions.publish-due]
+verify_jwt = false
+
+[functions.fetch-stats]
+verify_jwt = false
+
+[functions.oauth-start]
+verify_jwt = true
+
+[functions.ki]
+verify_jwt = true

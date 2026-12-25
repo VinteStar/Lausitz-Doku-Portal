@@ -1,3 +1,8 @@
+# Baut die Web-App bei jedem Push auf "main" und veröffentlicht sie auf GitHub Pages.
+# Vorher in GitHub einstellen (siehe README):
+#   Settings -> Pages -> Source: "GitHub Actions"
+#   Settings -> Secrets and variables -> Actions -> Variables:
+#     VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 name: Portal veröffentlichen
 
 on:
