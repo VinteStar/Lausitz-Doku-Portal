@@ -1,0 +1,16 @@
+# systemd-Dienst: startet den Archiv-Dienst automatisch beim Hochfahren
+# BENUTZER durch deinen Benutzernamen auf dem Pi ersetzen (siehe Anleitung)
+[Unit]
+Description=Archiv-Dienst: Kundenvideos von Supabase aufs NAS
+After=network-online.target remote-fs.target
+Wants=network-online.target
+
+[Service]
+User=BENUTZER
+WorkingDirectory=/home/BENUTZER/archiv
+ExecStart=/usr/bin/python3 /home/BENUTZER/archiv/archiv_dienst.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
