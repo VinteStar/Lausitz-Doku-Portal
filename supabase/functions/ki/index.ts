@@ -38,12 +38,35 @@ async function mistralJson(system: string, nutzer: string): Promise<any> {
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`Mistral ${res.status}: ${text.slice(0, 300)}`);
-  const inhalt = JSON.parse(text).choices?.[0]?.message?.content ?? "{}";
-  try {
-    return JSON.parse(inhalt);
-  } catch {
+  const roh = JSON.parse(text).choices?.[0]?.message?.content ?? "{}";
+  // Manche Modelle liefern den Inhalt als Liste von Teilen (z. B. "thinking" + "text")
+  const inhalt = Array.isArray(roh)
+    ? roh.filter((t: any) => t?.type === "text" || typeof t === "string").map((t: any) => (typeof t === "string" ? t : t.text)).join("")
+    : String(roh);
+  const ergebnis = jsonAusText(inhalt);
+  if (!ergebnis) {
+    console.error("KI-Antwort ohne gültiges JSON:", inhalt.slice(0, 1000));
     throw new Error("Die KI hat kein gültiges Ergebnis geliefert, bitte nochmal versuchen");
   }
+  return ergebnis;
+}
+
+/** Holt JSON auch dann heraus, wenn die KI es in ```json ... ``` oder in Text verpackt */
+function jsonAusText(text: string): any | null {
+  const versuche = [
+    text,
+    text.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, ""),
+  ];
+  const start = text.indexOf("{");
+  const ende = text.lastIndexOf("}");
+  if (start >= 0 && ende > start) versuche.push(text.slice(start, ende + 1));
+  for (const v of versuche) {
+    try {
+      const j = JSON.parse(v.trim());
+      if (j && typeof j === "object") return j;
+    } catch { /* nächster Versuch */ }
+  }
+  return null;
 }
 
 async function firmenProfil(company_id: string): Promise<string> {
