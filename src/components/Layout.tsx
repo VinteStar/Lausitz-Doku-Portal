@@ -4,17 +4,34 @@ import { FIRMENNAME } from "../config";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 
+export function Logo() {
+  const buchstabe = (FIRMENNAME.trim()[0] ?? "K").toUpperCase();
+  return <span className="marke-logo" aria-hidden>{buchstabe}</span>;
+}
+
+function initialen(text: string) {
+  const teile = text.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  return ((teile[0]?.[0] ?? "?") + (teile[1]?.[0] ?? "")).toUpperCase();
+}
+
 export default function Layout({ children }: { children: ReactNode }) {
   const { profil, session } = useAuth();
+  const name = profil?.full_name || session?.user.email || "";
   return (
     <div className="app">
       <header className="kopf">
-        <Link to="/" className="marke">{FIRMENNAME}</Link>
+        <Link to="/" className="marke">
+          <Logo />
+          <span className="marke-name">{FIRMENNAME}</span>
+        </Link>
         <div className="kopf-rechts">
-          <span className="leise">
-            {profil?.full_name ?? session?.user.email}
-            {profil?.rolle === "admin" && " · Admin"}
-          </span>
+          <div className="nutzer">
+            <div className="nutzer-text">
+              <span>{name}</span>
+              <small>{profil?.rolle === "admin" ? <span className="rolle-badge">ADMIN</span> : "Kunde"}</small>
+            </div>
+            <span className="avatar" title={name}>{initialen(name)}</span>
+          </div>
           <button className="knopf klein zweit" onClick={() => supabase.auth.signOut()}>Abmelden</button>
         </div>
       </header>

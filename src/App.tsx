@@ -12,7 +12,7 @@ export default function App() {
   const { session, profil, laedt } = useAuth();
   const ort = useLocation();
 
-  if (laedt) return <div className="zentriert">Lädt …</div>;
+  if (laedt) return <div className="zentriert"><div className="lader" />Lädt …</div>;
   if (!session) return <Login />;
   if (!profil) return <div className="zentriert">Profil wird angelegt … bitte Seite neu laden.</div>;
 

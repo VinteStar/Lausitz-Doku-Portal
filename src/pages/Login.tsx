@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { OFFENER_CODE } from "../lib/auth";
 import { fehlerText } from "../lib/helfer";
 import Meldung from "../components/Meldung";
+import { Logo } from "../components/Layout";
 
 export default function Login() {
   const [modus, setModus] = useState<"login" | "registrieren">("login");
@@ -47,8 +48,13 @@ export default function Login() {
   return (
     <div className="login">
       <form className="karte login-karte" onSubmit={absenden}>
-        <h1>{FIRMENNAME}</h1>
-        <p className="leise">{UNTERTITEL}</p>
+        <div className="login-kopf">
+          <Logo />
+          <div>
+            <h1>{FIRMENNAME}</h1>
+            <p className="leise" style={{ margin: 0 }}>{UNTERTITEL}</p>
+          </div>
+        </div>
 
         <div className="reiter">
           <button type="button" className={modus === "login" ? "aktiv" : ""} onClick={() => setModus("login")}>Anmelden</button>

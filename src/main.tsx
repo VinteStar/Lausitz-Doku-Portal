@@ -4,6 +4,7 @@ import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import { AKZENTFARBE, FIRMENNAME } from "./config";
+import "@fontsource-variable/inter";
 import "./styles.css";
 
 document.documentElement.style.setProperty("--akzent", AKZENTFARBE);

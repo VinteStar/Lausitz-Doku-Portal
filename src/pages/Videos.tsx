@@ -177,7 +177,7 @@ function VideoKarte({ video: v, istAdmin, geaendert }: { video: Video; istAdmin:
             <video src={url} controls playsInline />
           ) : (
             <button className="vorschau-knopf" onClick={ansehen} disabled={!imSpeicher}>
-              {imSpeicher ? "▶ Ansehen" : v.storage_path ? "Nur noch im NAS-Archiv" : "Noch keine Datei"}
+              {imSpeicher ? "Ansehen" : v.storage_path ? "Nur noch im NAS-Archiv" : "Noch keine Datei"}
             </button>
           )}
         </div>
@@ -248,7 +248,7 @@ function VideoKarte({ video: v, istAdmin, geaendert }: { video: Video; istAdmin:
 
       {/* ---- Admin: Aktionen ---- */}
       {istAdmin && (
-        <div className="zeile umbruch">
+        <div className="zeile umbruch aktionen">
           {(v.status === "entwurf" || v.status === "aenderung") && (
             <>
               <button className="knopf gruen" disabled={!v.storage_path} onClick={bestaetigen} title="Wird automatisch zur nächsten Standard-Uhrzeit gepostet (bzw. an den Kunden zur Freigabe geschickt, falls eingestellt)">
