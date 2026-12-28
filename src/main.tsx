@@ -5,6 +5,7 @@ import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import { AKZENTFARBE, FIRMENNAME } from "./config";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
 import "./styles.css";
 
 document.documentElement.style.setProperty("--akzent", AKZENTFARBE);

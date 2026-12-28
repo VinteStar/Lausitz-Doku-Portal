@@ -4,9 +4,15 @@ import { FIRMENNAME } from "../config";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 
-export function Logo() {
-  const buchstabe = (FIRMENNAME.trim()[0] ?? "K").toUpperCase();
-  return <span className="marke-logo" aria-hidden>{buchstabe}</span>;
+export function Logo({ gross = false }: { gross?: boolean }) {
+  return (
+    <span className={"marke-logo" + (gross ? " gross" : "")} aria-hidden>
+      <svg viewBox="0 0 32 32">
+        <path d="M12 9.5v13l10-6.5z" fill="#fff" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+      </svg>
+      <i className="rec" />
+    </span>
+  );
 }
 
 function initialen(text: string) {
@@ -22,7 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="kopf">
         <Link to="/" className="marke">
           <Logo />
-          <span className="marke-name">{FIRMENNAME}</span>
+          <span className="marke-name">{FIRMENNAME}<small>Portal</small></span>
         </Link>
         <div className="kopf-rechts">
           <div className="nutzer">

@@ -1,9 +1,10 @@
 {
-  "name": "Kundenportal",
-  "short_name": "Portal",
+  "name": "Lausitz Doku",
+  "short_name": "Lausitz Doku",
+  "description": "Social Media für Betriebe in der Lausitz",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f7f9",
-  "theme_color": "#111827",
+  "background_color": "#070b14",
+  "theme_color": "#0d9488",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { FIRMENNAME, UNTERTITEL } from "../config";
+import { FIRMENNAME, SLOGAN, UNTERTITEL } from "../config";
 import { supabase } from "../lib/supabase";
 import { OFFENER_CODE } from "../lib/auth";
 import { fehlerText } from "../lib/helfer";
@@ -47,12 +47,26 @@ export default function Login() {
 
   return (
     <div className="login">
+      <aside className="login-held">
+        <div className="marke">
+          <Logo />
+          <span className="marke-name">{FIRMENNAME}</span>
+        </div>
+        <h2>{SLOGAN}</h2>
+        <ul>
+          <li><b>🎥</b> Filmen mit Anleitung und Sprechtext direkt im Handy</li>
+          <li><b>✨</b> KI schneidet, untertitelt und schreibt die Beschreibung</li>
+          <li><b>🚀</b> Automatisch auf Instagram, TikTok und YouTube</li>
+          <li><b>📊</b> Alle Aufrufe und Zahlen an einem Ort</li>
+        </ul>
+        <p className="klein">Aus Forst und Cottbus – für die ganze Lausitz.</p>
+      </aside>
       <form className="karte login-karte" onSubmit={absenden}>
         <div className="login-kopf">
-          <Logo />
+          <Logo gross />
           <div>
-            <h1>{FIRMENNAME}</h1>
-            <p className="leise" style={{ margin: 0 }}>{UNTERTITEL}</p>
+            <h1>{modus === "login" ? "Willkommen zurück" : "Konto erstellen"}</h1>
+            <p className="leise" style={{ margin: 0 }}>{FIRMENNAME} · {UNTERTITEL}</p>
           </div>
         </div>
 
